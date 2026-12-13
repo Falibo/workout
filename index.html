@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>My workout routine</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap"
+      rel="stylesheet">
+    <style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#222a35;--muted:#647083;--blue:#307bff;--line:#e1e5ec;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1b212b;--ink:#eef1f6;--muted:#9ca8ba;--blue:#5b97ff;--line:#2c3441}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+nav{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px}
+nav button{font:600 .9rem Inter,system-ui,sans-serif;background:none;border:0;border-radius:10px;padding:10px 0;color:var(--muted);cursor:pointer}
+nav button[aria-selected=true]{background:var(--blue);color:#fff}
+nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:1100px;margin:auto;padding:24px 16px 40px}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:800;line-height:1.15;margin:0 0 4px}
+.count{color:var(--muted);margin:0 0 20px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:1.1rem;margin:0}
+.sets{color:var(--blue);font-weight:800;margin:2px 0 12px}
+.gif{aspect-ratio:4/3;background:#fff;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.gif img{width:100%;height:100%;object-fit:contain}
+h3{font-size:.95rem;font-weight:800;text-transform:uppercase;margin:16px 0 8px}
+.muscles{display:flex;flex-wrap:wrap;gap:10px}
+figure{margin:0;width:72px;text-align:center}
+.icon{position:relative;width:72px;height:72px;background:#eaeaea;border-radius:14px;overflow:hidden}
+.icon img{width:100%;height:100%;object-fit:contain}
+.main{position:absolute;inset:auto 0 0;background:#307bff;color:#fff;font-size:.8rem;line-height:21px}
+figcaption{color:var(--blue);font-weight:600;font-size:.78rem;margin-top:4px}
+.missing{padding:8px;font-size:.75rem;color:#555;text-align:center;overflow-wrap:anywhere}
+</style>
+  </head>
+  <body>
+    <header><nav role="tablist" aria-label="Day of the week"></nav></header>
+    <main role="tabpanel" id="panel"></main>
+
+    <script>
+// Muscle names and their icon files in the images folder
+const M = {C:['Chest','chest'],T:['Triceps','triceps'],S:['Shoulders','shoulders'],Bi:['Biceps','biceps'],
+  U:['Upper legs','upperLegs'],L:['Lower legs','lowerLegs'],G:['Glutes','glutes'],F:['Forearms','forearms'],
+  A:['Abs','abs'],Ca:['Cardio','cardio'],Ba:['Back','back']};
+
+// Each exercise: [name, sets x reps, gif file, muscles (first one is "Main")]
+const walk = d => ['Brisk walk','45 min',`day ${d}- exercice 1.gif`,'Ca'];
+const DAYS = [
+ ['Monday','Chest, triceps & abs',[
+  ['Dumbbell bench press','4 × 8–12','day 1- exercice 1.gif','C T S'],
+  ['Step push-ups','3 × 8–12','day 1- exercice 2.gif','C S Bi'],
+  ['Flat bench chest flyes','3 × 12–15','day 1- exercice 3.gif','C Bi S'],
+  ['Overhead tricep extension','4 × 10–15','day 1- exercice 4.gif','T'],
+  ['Bench dips','3 × 10–15','day 1- exercice 5.gif','T C']]],
+ ['Tuesday','Lower body, back, biceps & abs',[
+  ['Dumbbell squat','3–4 × 10–15','day 2- exercice 1.gif','U L G'],
+  ['Dumbbell Romanian deadlift','3 × 10–12','day 2- exercice 2.gif','U G F'],
+  ['Single-arm dumbbell row','3–4 × 10–12 per side','day 2- exercice 3.gif','Ba Bi'],
+  ['Dumbbell bicep curls','4 × 10–15','day 2- exercice 4.gif','Bi F'],
+  ['Dead bugs','3 × 30–45 sec','day 2- exercice 5.gif','A U Ba S'],
+  ['Planks','3 - 40 sec','day 2- exercice 6.gif','A Ba']]],
+ ['Wednesday','Brisk walking',[walk(3)]],
+ ['Thursday','Chest, biceps, triceps & back',[
+  ['Standard push-ups','3–4 × 10–15','day 4- exercice 1.gif','C S T A'],
+  ['Dumbbell bench press','3 × 10–12','day 4- exercice 2.gif','C T S'],
+  ['Dumbbell concentration curl','3 × 12–15','day 4- exercice 3.gif','Bi'],
+  ['Dumbbell pullovers','3 × 10–12','day 4- exercice 4.gif','Ba C T'],
+  ['One-arm wall stretch','','day 4- exercice 5.gif','Ba'],
+  ['Weight plate shrug','','day 4- exercice 6.gif','Ba S F']]],
+ ['Friday','Full body & core',[
+  ['Dumbbell squat','3 × 10–12','day 5- exercice 1.gif','U L G'],
+  ['Bent-over dumbbell row','3 × 10–12','day 5- exercice 2.gif','Ba Bi'],
+  ['Elevated push-up','3 × 8–12','day 5- exercice 3.gif','C S T'],
+  ['Dumbbell hammer curl','2–3 × 12–15','day 5- exercice 4.gif','F Bi'],
+  ['Glute bridges','3 × 12–15','day 5- exercice 5.gif','G'],
+  ['Crunches','3 × 12–15','day 5- exercice 6.gif','A'],
+  ['Leg raise','3 × 12–15','day 5- exercice 7.gif','A'],
+  ['Dumbbell lateral raise','3 × 12–15','day 5- exercice 8.gif','S']]],
+ ['Saturday','Brisk walking',[walk(6)]],
+ ['Sunday','Brisk walking',[walk(7)]]
+];
+
+const nav = document.querySelector('nav'), panel = document.getElementById('panel');
+const img = (file, alt) => `<img src="images/${encodeURIComponent(file)}" alt="${alt}" loading="lazy">`;
+
+function show(i){
+  [...nav.children].forEach((b,n)=>{b.setAttribute('aria-selected',n===i);b.tabIndex=n===i?0:-1});
+  const [day,focus,list] = DAYS[i];
+  panel.setAttribute('aria-label',day);
+  panel.innerHTML = `<h1>${focus}</h1><p class="count">${day}, ${list.length} exercise${list.length>1?'s':''}</p><div class="list">` +
+    list.map(([name,sets,gif,muscles])=>`<article><h2>${name}</h2><p class="sets">${sets||'&nbsp;'}</p>
+      <div class="gif">${img(gif,name+' demonstration')}</div><h3>Target muscle groups</h3><div class="muscles">` +
+      muscles.split(' ').map((k,n)=>`<figure><div class="icon">${img(M[k][1]+'.svg','')}${n?'':'<span class="main">Main</span>'}</div><figcaption>${M[k][0]}</figcaption></figure>`).join('') +
+      `</div></article>`).join('') + '</div>';
+  // If a file is not found, show its name so it is easy to fix
+  panel.querySelectorAll('img').forEach(el=>el.onerror=()=>{
+    const s=document.createElement('span');s.className='missing';
+    s.textContent=decodeURIComponent(el.getAttribute('src').split('/').pop());el.replaceWith(s);
+  });
+  scrollTo(0,0);
+}
+
+DAYS.forEach(([day],i)=>{
+  const b=document.createElement('button');
+  b.role='tab';b.textContent=day.slice(0,3);b.setAttribute('aria-label',day);b.setAttribute('aria-controls','panel');
+  b.onclick=()=>show(i);nav.append(b);
+});
+nav.onkeydown=e=>{
+  const step={ArrowRight:1,ArrowLeft:-1}[e.key];if(!step)return;
+  const n=([...nav.children].indexOf(document.activeElement)+step+7)%7;
+  nav.children[n].focus();show(n);
+};
+show((new Date().getDay()+6)%7); // open on today's tab
+</script>
+  </body>
+</html>
